@@ -1,0 +1,371 @@
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.label import Label
+from kivy.uix.button import Button
+from kivy.uix.textinput import TextInput
+from kivy.uix.scrollview import ScrollView
+from kivy.core.window import Window
+from kivy.graphics import Color, RoundedRectangle
+from kivy.utils import get_color_from_hex
+import random
+
+# Background color set karo
+Window.clearcolor = get_color_from_hex("#F4F6FF")
+
+# Colors
+BLUE = get_color_from_hex("#536DFE")
+PURPLE = get_color_from_hex("#7955D9")
+DARK = get_color_from_hex("#20243A")
+GRAY = get_color_from_hex("#7B849B")
+LIGHT = get_color_from_hex("#F0F2FF")
+SELECTED_BG = get_color_from_hex("#E5E9FF")
+GREEN = get_color_from_hex("#168B63")
+GREEN_BG = get_color_from_hex("#DDF5EA")
+RED = get_color_from_hex("#D94C5C")
+RED_BG = get_color_from_hex("#FCE6E9")
+WHITE = get_color_from_hex("#FFFFFF")
+
+QUESTIONS_PER_QUIZ = 10
+
+CONCEPTS = [
+    ('CPU', 'executes instructions and processes data', 'Computer Fundamentals'),
+    ('RAM', 'temporarily stores data currently being used', 'Computer Fundamentals'),
+    ('ROM', 'stores firmware and retains its contents without power', 'Computer Fundamentals'),
+    ('Motherboard', 'main circuit board that connects computer components', 'Computer Fundamentals'),
+    ('GPU', 'processes graphics and visual computations', 'Computer Fundamentals'),
+    ('Cache memory', 'stores frequently used data for faster access', 'Computer Fundamentals'),
+    ('BIOS', 'firmware that initializes hardware during startup', 'Computer Fundamentals'),
+    ('Bit', 'smallest unit of digital information', 'Computer Fundamentals'),
+    ('Byte', 'unit commonly consisting of eight bits', 'Computer Fundamentals'),
+    ('SSD', 'uses flash memory for persistent data storage', 'Computer Fundamentals'),
+    ('Keyboard', 'enters text and commands into a computer', 'Hardware & Peripherals'),
+    ('Mouse', 'controls a pointer and selects items on screen', 'Hardware & Peripherals'),
+    ('Monitor', 'displays visual output from a computer', 'Hardware & Peripherals'),
+    ('Printer', 'produces physical copies of digital documents', 'Hardware & Peripherals'),
+    ('Scanner', 'converts paper documents or images into digital form', 'Hardware & Peripherals'),
+    ('Microphone', 'captures sound as an input', 'Hardware & Peripherals'),
+    ('Speaker', 'outputs sound from a computer', 'Hardware & Peripherals'),
+    ('Webcam', 'captures live images or video', 'Hardware & Peripherals'),
+    ('Power supply unit', 'converts electrical power for computer components', 'Hardware & Peripherals'),
+    ('Hard disk drive', 'stores data magnetically on rotating platters', 'Hardware & Peripherals'),
+    ('Variable', 'named storage location for a value in a program', 'Programming'),
+    ('Function', 'reusable block of code that performs a task', 'Programming'),
+    ('Loop', 'repeats a block of code while a condition or count allows', 'Programming'),
+    ('Conditional statement', 'chooses which code runs based on a condition', 'Programming'),
+    ('Array', 'stores multiple values in an indexed collection', 'Programming'),
+    ('String', 'sequence of text characters', 'Programming'),
+    ('Integer', 'whole-number data type', 'Programming'),
+    ('Boolean', 'data type with true or false values', 'Programming'),
+    ('Compiler', 'translates source code into another form such as machine code', 'Programming'),
+    ('Debugger', 'helps find and investigate errors in a program', 'Programming'),
+    ('Python', 'high-level programming language known for readable syntax', 'Python'),
+    ('print()', 'displays output in a Python program', 'Python'),
+    ('input()', 'reads text entered by a user in Python', 'Python'),
+    ('len()', 'returns the number of items in a sequence or collection', 'Python'),
+    ('range()', 'generates a sequence of numbers often used in loops', 'Python'),
+    ('list', 'ordered and changeable Python collection', 'Python'),
+    ('tuple', 'ordered Python collection that cannot be changed after creation', 'Python'),
+    ('dictionary', 'Python collection that stores key-value pairs', 'Python'),
+    ('import', 'keyword used to bring a module into a Python program', 'Python'),
+    ('pip', 'tool commonly used to install Python packages', 'Python'),
+    ('HTML', 'markup language used to structure web page content', 'Web Development'),
+    ('CSS', 'style sheet language used to control web page appearance', 'Web Development'),
+    ('JavaScript', 'programming language commonly used to add interactivity to web pages', 'Web Development'),
+    ('HTTP', 'protocol used to transfer web resources', 'Web Development'),
+    ('HTTPS', 'HTTP communication protected using encryption such as TLS', 'Web Development'),
+    ('URL', 'address used to locate a resource on the web', 'Web Development'),
+    ('DOM', "programming representation of a web page's document structure", 'Web Development'),
+    ('HTML anchor', 'element used to create a hyperlink', 'Web Development'),
+    ('CSS selector', 'pattern used to target elements for styling', 'Web Development'),
+    ('Responsive design', 'approach that adapts layouts to different screen sizes', 'Web Development'),
+    ('Database', 'organized collection of data', 'Database & SQL'),
+    ('DBMS', 'software used to create, manage, and access databases', 'Database & SQL'),
+    ('SQL', 'language used to query and manage relational databases', 'Database & SQL'),
+    ('SELECT', 'SQL statement used to retrieve data', 'Database & SQL'),
+    ('INSERT', 'SQL statement used to add rows to a table', 'Database & SQL'),
+    ('UPDATE', 'SQL statement used to modify existing rows', 'Database & SQL'),
+    ('DELETE', 'SQL statement used to remove rows from a table', 'Database & SQL'),
+    ('Primary key', 'column or set of columns that uniquely identifies a row', 'Database & SQL'),
+    ('Foreign key', 'field that references a key in another table or the same table', 'Database & SQL'),
+    ('Index', 'database structure that can speed up data retrieval', 'Database & SQL'),
+    ('IP address', 'numeric or alphanumeric address identifying a device on a network', 'Networking'),
+    ('Router', 'forwards data between different networks', 'Networking'),
+    ('Switch', 'connects devices within a local network and forwards frames', 'Networking'),
+    ('DNS', 'system that translates domain names into IP addresses', 'Networking'),
+    ('DHCP', 'protocol that automatically assigns IP configuration to devices', 'Networking'),
+    ('LAN', 'network covering a limited local area', 'Networking'),
+    ('WAN', 'network spanning a large geographic area', 'Networking'),
+    ('Bandwidth', 'maximum data transfer capacity of a connection', 'Networking'),
+    ('Wi-Fi', 'wireless networking technology based on IEEE 802.11 standards', 'Networking'),
+    ('Firewall', 'filters network traffic according to security rules', 'Networking'),
+    ('Encryption', 'transforms readable data into protected unreadable form using a key', 'Cybersecurity'),
+    ('Phishing', 'fraudulent attempt to trick people into revealing sensitive information', 'Cybersecurity'),
+    ('Malware', 'software designed to harm, disrupt, or gain unauthorized access', 'Cybersecurity'),
+    ('Antivirus', 'software designed to detect and help remove malicious software', 'Cybersecurity'),
+    ('Two-factor authentication', 'login method requiring two different types of verification', 'Cybersecurity'),
+    ('Strong password', 'password that is difficult to guess and is unique to an account', 'Cybersecurity'),
+    ('Backup', 'separate copy of data kept for recovery', 'Cybersecurity'),
+    ('Ransomware', 'malware that blocks access to data and demands payment', 'Cybersecurity'),
+    ('Patch', 'software update that can fix bugs or security weaknesses', 'Cybersecurity'),
+    ('TLS', 'protocol that helps secure data sent over a network', 'Cybersecurity'),
+    ('Operating system', 'system software that manages hardware and provides services to applications', 'Operating Systems'),
+    ('Windows', 'Microsoft desktop operating system', 'Operating Systems'),
+    ('Linux', 'open-source family of Unix-like operating systems', 'Operating Systems'),
+    ('macOS', 'Apple operating system for Mac computers', 'Operating Systems'),
+    ('Task Manager', 'Windows utility for viewing processes and system performance', 'Operating Systems'),
+    ('File system', 'method an operating system uses to organize and store files', 'Operating Systems'),
+    ('Process', 'program instance that is currently running', 'Operating Systems'),
+    ('Driver', 'software that allows an operating system to communicate with hardware', 'Operating Systems'),
+    ('GUI', 'interface that lets users interact through visual elements', 'Operating Systems'),
+    ('CLI', 'interface where users enter text commands', 'Operating Systems'),
+    ('Artificial intelligence', 'field focused on creating systems that perform tasks associated with human intelligence', 'AI & Modern Technology'),
+    ('Machine learning', 'method where systems learn patterns from data', 'AI & Modern Technology'),
+    ('Neural network', 'computational model made of connected processing units', 'AI & Modern Technology'),
+    ('Chatbot', 'software that interacts with users through conversation', 'AI & Modern Technology'),
+    ('Cloud computing', 'delivery of computing services over the internet', 'AI & Modern Technology'),
+    ('Virtual machine', 'software-based computer that runs an operating system in an isolated environment', 'AI & Modern Technology'),
+    ('SaaS', 'software delivered as an online service', 'AI & Modern Technology'),
+    ('API', 'defined interface that lets software systems communicate', 'AI & Modern Technology'),
+    ('Spreadsheet', 'document organized into rows and columns for data and calculations', 'AI & Modern Technology'),
+    ('PowerPoint', 'Microsoft application used to create slide presentations', 'AI & Modern Technology')
+]
+
+def build_question_bank():
+    rng = random.Random()
+    bank = []
+    descriptions = [item[1] for item in CONCEPTS]
+    categories = list(dict.fromkeys(item[2] for item in CONCEPTS))
+
+    def make_options(answer, pool):
+        choices = [answer]
+        candidates = list(dict.fromkeys(x for x in pool if x != answer))
+        rng.shuffle(candidates)
+        for candidate in candidates:
+            if candidate not in choices:
+                choices.append(candidate)
+            if len(choices) == 4:
+                break
+        rng.shuffle(choices)
+        return choices
+
+    for term, description, category in CONCEPTS:
+        same_category = [item for item in CONCEPTS if item[2] == category and item[0] != term]
+        other_descriptions = [item[1] for item in same_category]
+        other_terms = [item[0] for item in CONCEPTS if item[0] != term]
+        other_categories = [c for c in categories if c != category]
+
+        bank.append({"question": f"Which IT term is described as: {description}?", "options": make_options(term, other_terms), "answer": term, "category": category})
+        bank.append({"question": f"What is the main purpose or meaning of {term}?", "options": make_options(description, other_descriptions + descriptions), "answer": description, "category": category})
+        bank.append({"question": f"Which IT topic does {term} mainly belong to?", "options": make_options(category, other_categories), "answer": category, "category": category})
+        bank.append({"question": f"Choose the concept that matches this description: {description}.", "options": make_options(term, other_terms), "answer": term, "category": category})
+        bank.append({"question": f"If you need to know about '{description}', which concept should you study?", "options": make_options(term, other_terms), "answer": term, "category": category})
+    return bank
+
+QUESTION_BANK = build_question_bank()
+
+class RoundedCard(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        with self.canvas.before:
+            Color(*WHITE)
+            self.rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[20])
+        self.bind(pos=self.update_rect, size=self.update_rect)
+
+    def update_rect(self, *args):
+        self.rect.pos = self.pos
+        self.rect.size = self.size
+
+class StyledButton(Button):
+    def __init__(self, bg_color=BLUE, text_color=WHITE, **kwargs):
+        super().__init__(**kwargs)
+        self.background_normal = ''
+        self.background_color = (0, 0, 0, 0)
+        self.color = text_color
+        self.bg_color = bg_color
+        self.bold = True
+        with self.canvas.before:
+            self.c = Color(*self.bg_color)
+            self.rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[12])
+        self.bind(pos=self.update_rect, size=self.update_rect)
+
+    def set_bg(self, color):
+        self.c.rgba = color
+
+    def update_rect(self, *args):
+        self.rect.pos = self.pos
+        self.rect.size = self.size
+
+class QuizApp(App):
+    def build(self):
+        self.user_name = ""
+        self.quiz_questions = []
+        self.current_question = 0
+        self.score = 0
+        self.selected_answer = None
+        self.submitted = False
+        self.option_buttons = {}
+
+        self.root_layout = BoxLayout(orientation='vertical', padding=18, spacing=12)
+        self.show_welcome()
+        return self.root_layout
+
+    def make_label(self, text, size='16sp', color=DARK, bold=False, halign='center'):
+        lbl = Label(text=text, font_size=size, color=color, bold=bold, halign=halign, valign='middle', size_hint_y=None)
+        lbl.bind(width=lambda instance, value: setattr(instance, 'text_size', (value, None)))
+        lbl.bind(texture_size=lambda instance, value: setattr(instance, 'height', value[1] + 10))
+        return lbl
+
+    def show_welcome(self):
+        self.root_layout.clear_widgets()
+        header = self.make_label("IT Quiz Application", '20sp', DARK, True, 'left')
+        self.root_layout.add_widget(header)
+
+        card = RoundedCard(orientation='vertical', padding=22, spacing=14)
+        card.add_widget(self.make_label("Welcome!", '32sp', BLUE, True))
+        card.add_widget(self.make_label("Challenge your IT knowledge.", '15sp', GRAY))
+        card.add_widget(self.make_label("500 IT QUESTIONS  •  10 PER QUIZ", '13sp', PURPLE, True))
+        card.add_widget(self.make_label("Enter Your Name:", '15sp', DARK, True))
+
+        self.name_input = TextInput(
+            multiline=False, font_size='18sp', halign='center',
+            size_hint_y=None, height=52, background_normal='',
+            background_color=LIGHT, foreground_color=DARK, padding=[10, 14]
+        )
+        card.add_widget(self.name_input)
+
+        self.error_lbl = self.make_label("", '13sp', RED, True)
+        card.add_widget(self.error_lbl)
+
+        start_btn = StyledButton(text="START QUIZ  ->", bg_color=BLUE, size_hint_y=None, height=54, font_size='16sp')
+        start_btn.bind(on_press=self.start_quiz)
+        card.add_widget(start_btn)
+
+        self.root_layout.add_widget(card)
+
+    def start_quiz(self, instance):
+        name = self.name_input.text.strip()
+        if not name:
+            self.error_lbl.text = "Please enter your name first!"
+            return
+        self.user_name = name
+        self.quiz_questions = random.sample(QUESTION_BANK, QUESTIONS_PER_QUIZ)
+        for q in self.quiz_questions:
+            q["options"] = q["options"][:]
+            random.shuffle(q["options"])
+        self.current_question = 0
+        self.score = 0
+        self.show_question()
+
+    def show_question(self):
+        self.root_layout.clear_widgets()
+        self.submitted = False
+        self.selected_answer = None
+        self.option_buttons = {}
+
+        data = self.quiz_questions[self.current_question]
+        total = len(self.quiz_questions)
+
+        scroll = ScrollView()
+        card = RoundedCard(orientation='vertical', padding=20, spacing=12, size_hint_y=None)
+        card.bind(minimum_height=card.setter('height'))
+
+        card.add_widget(self.make_label(f"Hello, {self.user_name}!", '15sp', PURPLE, True, 'left'))
+        card.add_widget(self.make_label(f"QUESTION {self.current_question + 1} OF {total}  •  {data['category'].upper()}", '12sp', GRAY, True, 'left'))
+        card.add_widget(self.make_label(data["question"], '18sp', DARK, True, 'left'))
+
+        for idx, opt in enumerate(data["options"]):
+            btn = StyledButton(
+                text=f"{chr(65 + idx)}.  {opt}",
+                bg_color=LIGHT, text_color=DARK,
+                size_hint_y=None, font_size='14sp', halign='left', valign='middle', padding=[15, 12]
+            )
+            btn.bind(width=lambda instance, value: setattr(instance, 'text_size', (value - 30, None)))
+            btn.bind(texture_size=lambda instance, value: setattr(instance, 'height', max(54, value[1] + 24)))
+            btn.bind(on_press=lambda instance, o=opt: self.select_option(o))
+            card.add_widget(btn)
+            self.option_buttons[opt] = btn
+
+        self.feedback_lbl = self.make_label("", '14sp', DARK, True, 'left')
+        card.add_widget(self.feedback_lbl)
+
+        self.action_btn = StyledButton(text="SUBMIT ANSWER", bg_color=PURPLE, size_hint_y=None, height=54, font_size='16sp')
+        self.action_btn.bind(on_press=self.handle_action)
+        card.add_widget(self.action_btn)
+
+        scroll.add_widget(card)
+        self.root_layout.add_widget(scroll)
+
+    def select_option(self, option):
+        if self.submitted:
+            return
+        self.selected_answer = option
+        for choice, btn in self.option_buttons.items():
+            if choice == option:
+                btn.set_bg(SELECTED_BG)
+                btn.color = BLUE
+            else:
+                btn.set_bg(LIGHT)
+                btn.color = DARK
+
+    def handle_action(self, instance):
+        if not self.submitted:
+            if not self.selected_answer:
+                self.feedback_lbl.text = "Please select an option first!"
+                self.feedback_lbl.color = RED
+                return
+            self.submitted = True
+            correct = self.quiz_questions[self.current_question]["answer"]
+            if self.selected_answer == correct:
+                self.score += 1
+                self.feedback_lbl.text = "Correct answer! Great job!"
+                self.feedback_lbl.color = GREEN
+            else:
+                self.feedback_lbl.text = f"Wrong! Correct: {correct}"
+                self.feedback_lbl.color = RED
+
+            for opt, btn in self.option_buttons.items():
+                if opt == correct:
+                    btn.set_bg(GREEN_BG)
+                    btn.color = GREEN
+                elif opt == self.selected_answer:
+                    btn.set_bg(RED_BG)
+                    btn.color = RED
+
+            self.action_btn.set_bg(BLUE)
+            self.action_btn.text = "VIEW RESULT" if self.current_question == len(self.quiz_questions) - 1 else "NEXT QUESTION  ->"
+        else:
+            self.current_question += 1
+            if self.current_question < len(self.quiz_questions):
+                self.show_question()
+            else:
+                self.show_result()
+
+    def show_result(self):
+        self.root_layout.clear_widgets()
+        percentage = round(self.score / len(self.quiz_questions) * 100)
+
+        card = RoundedCard(orientation='vertical', padding=24, spacing=14)
+        card.add_widget(self.make_label("Quiz Completed!", '28sp', BLUE, True))
+        card.add_widget(self.make_label(f"Well done, {self.user_name}!", '16sp', GRAY))
+        card.add_widget(self.make_label(f"{self.score} / {len(self.quiz_questions)}", '44sp', PURPLE, True))
+        card.add_widget(self.make_label(f"Your Score: {percentage}%", '18sp', GREEN, True))
+
+        if percentage == 100:
+            msg = "Perfect score! Excellent!"
+        elif percentage >= 70:
+            msg = "Great work! Keep learning!"
+        elif percentage >= 40:
+            msg = "Good effort! You are improving!"
+        else:
+            msg = "Keep practising. You can do it!"
+
+        card.add_widget(self.make_label(msg, '15sp', DARK, True))
+
+        again_btn = StyledButton(text="PLAY AGAIN", bg_color=BLUE, size_hint_y=None, height=54, font_size='16sp')
+        again_btn.bind(on_press=lambda x: self.show_welcome())
+        card.add_widget(again_btn)
+
+        self.root_layout.add_widget(card)
+
+if __name__ == '__main__':
+    QuizApp().run()
